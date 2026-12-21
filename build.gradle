@@ -1,0 +1,53 @@
+plugins {
+    id 'java'
+    id 'maven-publish'
+}
+
+group = 'dev.mite'
+version = '1.1.0'
+
+java {
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+        }
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
+    options.encoding = 'UTF-8'
+}
+
+jar {
+    archiveFileName = 'mite-patcher.jar'
+    manifest {
+        attributes 'Main-Class': 'dev.mite.patcher.Main', 'Implementation-Version': project.version
+    }
+}
+
+test {
+    useJUnitPlatform()
+    testLogging {
+        events 'passed', 'skipped', 'failed'
+    }
+
+    // Always rerun the optional integration test when local installer inputs are enabled.
+    def installerTest = providers.environmentVariable('MITE_TEST_CLASSES').isPresent()
+    inputs.property('installerTest', installerTest)
+    outputs.upToDateWhen { !installerTest }
+    outputs.doNotCacheIf('Uses local R196 files') { installerTest }
+}
