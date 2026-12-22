@@ -48,3 +48,9 @@ mitePatcher {
     patchSource = file('MITE 1.6.4 R196.zip')
 }
 ```
+
+运行 `./gradlew patchMite` 生成 `build/mite-patcher/1.6.4-MITE.jar`。运行 `./gradlew verifyMite` 会先执行合成任务，再校验生成的 JAR。若本机没有原版客户端，可添加 `-PmiteAutoDownload=true` 从 Mojang 下载。
+
+## 许可证
+
+本项目采用 [MIT 许可证](LICENSE)。第三方内容保留各自的许可条款。
